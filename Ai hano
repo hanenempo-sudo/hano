@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Image Generator</title>
+</head>
+<body>
+
+<h2>توليد صورة بالذكاء الاصطناعي</h2>
+
+<textarea id="prompt" placeholder="اكتب وصف الصورة"></textarea>
+<br>
+<button onclick="generate()">توليد الصورة</button>
+
+<p id="status"></p>
+<img id="result" style="max-width:100%; display:none;" />
+
+<script>
+async function generate() {
+    const prompt = document.getElementById("prompt").value;
+    const status = document.getElementById("status");
+    const img = document.getElementById("result");
+
+    status.innerText = "جاري التوليد...";
+
+    const response = await fetch(
+        "https://api-inference.huggingface.co/models/runwayml/stable-diffusion-v1-5",
+        {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer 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",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ inputs: prompt })
+        }
+    );
+
+    if (!response.ok) {
+        status.innerText = "خطأ في التوليد";
+        return;
+    }
+
+    const blob = await response.blob();
+    const imageUrl = URL.createObjectURL(blob);
+
+    img.src = imageUrl;
+    img.style.display = "block";
+    status.innerText = "تم التوليد!";
+}
+</script>
+
+</body>
+</html>
